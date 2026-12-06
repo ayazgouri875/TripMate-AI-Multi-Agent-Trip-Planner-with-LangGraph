@@ -10,6 +10,11 @@ from pydantic import BaseModel
 
 from backend import run_travel_agent
 
+# This is to allow nested event loops for async calls in FastAPI
+import nest_asyncio
+nest_asyncio.apply()
+
+
 BASE_DIR = Path(__file__).resolve().parent
 
 app = FastAPI(
@@ -31,9 +36,11 @@ templates = Jinja2Templates(
 )
 
 
+
 class TravelRequest(BaseModel):
     message: str
     thread_id: str | None = None
+
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -89,6 +96,7 @@ async def travel_planner(request_data: TravelRequest):
         )
 
 
+
 @app.get("/health")
 async def health_check():
     return {
@@ -100,6 +108,7 @@ async def health_check():
 @app.get("/favicon.ico")
 async def favicon():
     return JSONResponse(content={})
+
 
 
 if __name__ == "__main__":
